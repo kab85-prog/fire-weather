@@ -1,5 +1,5 @@
-const CACHE = 'fire-weather-v1';
-const FILES = ['./index.html', './sw.js', './manifest.json', './icon.svg'];
+const CACHE = 'fire-weather-v2';
+const FILES = ['./', './index.html', './sw.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
@@ -17,6 +17,10 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request))
+    caches.match(e.request, { ignoreSearch: true }).then(cached => {
+      if (cached) return cached;
+      if (e.request.mode === 'navigate') return caches.match('./index.html');
+      return fetch(e.request);
+    })
   );
 });
